@@ -5,6 +5,7 @@
 !/.gitignore
 !/.gitmodules
 !/.zshrc
+!/Arch-custom-config/
 
 # Allow submodules
 !/competitive-programming/

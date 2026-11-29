@@ -641,7 +641,7 @@ countdown() {
 }
 
 cpterm() {
-    kitty --class cp-terminal --title cp-terminal --directory ~/my_cp &!
+    kitty --class cp-terminal --title cp-terminal --directory ~/competitive-programming/ &!
     kitten @ close-window --match id:$KITTY_WINDOW_ID
 }
 
@@ -666,7 +666,7 @@ open_nvim_anim() {
 
 cp_workshop() {
     local mode="$1" # param 1
-    local cp_dir=~/my_cp
+    local cp_dir=~/competitive-programming/
     local caller_id=$KITTY_WINDOW_ID
 
     if [[ ! -d "$cp_dir" ]]; then
@@ -763,7 +763,7 @@ EOF
 
 cp_double_workshop() {
     local mode="$1" # param 1
-    local cp_dir=~/my_cp
+    local cp_dir=~/competitive-programming/
     local caller_id=$KITTY_WINDOW_ID
 
     if [[ ! -d "$cp_dir" ]]; then
@@ -895,12 +895,12 @@ cpclose() {
     pkill -f "chrome.*cp-chrome" 2>/dev/null
 
     # 4. Hapus sisa file swap Neovim jika ada
-    local cp_dir=~/my_cp
+    local cp_dir=~/competitive-programming/
     rm -f "$cp_dir"/.*.swp "$cp_dir"/.*.swo 2>/dev/null
 }
 
 cptest() {
-    local cp_dir=~/my_cp
+    local cp_dir=~/competitive-programming/
     local caller_id=$KITTY_WINDOW_ID
 
     if [[ ! -d "$cp_dir" ]]; then
