@@ -652,6 +652,162 @@ countdown() {
   done
 }
 
+
+# ======================
+# MULTI-TEST COMMANDS
+# ======================
+
+# multiparse: listen to Competitive Companion and save ALL test cases:
+#   tests/1.in, tests/1.ans, tests/2.in, tests/2.ans, ...
+# Old tests/*.in and tests/*.ans are removed first (only when a payload arrives).
+multiparse() {
+  echo "Listening on port 10043... Click the Competitive Companion button (Alt + P) in your browser."
+
+  python3 - <<'PY'
+import glob
+import json
+import os
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+def with_newline(s):
+    return s if s == '' or s.endswith('\n') else s + '\n'
+
+class CCListener(BaseHTTPRequestHandler):
+    def do_POST(self):
+        length = int(self.headers['Content-Length'])
+        body = self.rfile.read(length)
+        try:
+            data = json.loads(body.decode('utf-8'))
+            tests = data.get('tests', [])
+            if not tests:
+                print('\nError: No test cases found in payload.')
+            else:
+                os.makedirs('tests', exist_ok=True)
+                for f in glob.glob('tests/*.in') + glob.glob('tests/*.ans'):
+                    os.remove(f)
+                for i, t in enumerate(tests, start=1):
+                    with open(f'tests/{i}.in', 'w') as fi:
+                        fi.write(t['input'])
+                    with open(f'tests/{i}.ans', 'w') as fo:
+                        fo.write(with_newline(t['output']))
+                print(f'\nSaved {len(tests)} test case(s) to tests/ (1..{len(tests)}).')
+        except Exception as e:
+            print(f'\nError parsing JSON: {e}')
+        self.send_response(200)
+        self.end_headers()
+
+    def log_message(self, format, *args):
+        return
+
+server = HTTPServer(('localhost', 10043), CCListener)
+server.handle_request()
+server.server_close()
+PY
+}
+
+# ---------- Internal helpers for multijudge ----------
+
+# Run the binary for ONE test (same limits as _cr_run, but with explicit files).
+# Usage: _cr_exec <input> <output> <stderr>     (returns the program's exit code)
+_cr_exec() {
+  local infile="$1" outfile="$2" errfile="$3"
+  local timeout_limit="${_R_TIME}s"
+
+  if [ "$_R_MODE" = "debug" ]; then
+    if command -v systemd-run >/dev/null 2>&1; then
+      systemd-run --user --scope -q -p MemoryMax="${_R_MEM_MB}M" \
+        timeout "$timeout_limit" ./"$_R_EXE" < "$infile" > "$outfile" 2> "$errfile"
+    else
+      timeout "$timeout_limit" ./"$_R_EXE" < "$infile" > "$outfile" 2> "$errfile"
+    fi
+  else
+    (
+      ulimit -v $(( _R_MEM_MB * 1024 ))
+      timeout "$timeout_limit" ./"$_R_EXE" < "$infile" > "$outfile" 2> "$errfile"
+    )
+  fi
+}
+
+# Silent comparison, same rule as check (diff -w). Usage: _cr_same <actual> <expected>
+_cr_same() {
+  diff -w -q "$1" "$2" > /dev/null
+}
+
+# ---------- multijudge ----------
+
+# multijudge <file.cpp> <-debug | -test> [time] [mem]
+# Compile ONCE, run every tests/N.in, print one line per test + a summary.
+# Does not touch input.txt / output.txt / debug.txt / expected.txt.
+# Last-run output and stderr of each test are kept in .multi/N.out and .multi/N.err
+multijudge() {
+  _cr_parse_args "$@" || return 1
+
+  # Numeric order: 1, 2, ..., 10 (not 1, 10, 2)
+  setopt local_options numeric_glob_sort
+  local -a infiles
+  infiles=( tests/*.in(N) )
+
+  if [ ${#infiles} -eq 0 ]; then
+    echo "Error: No tests found in tests/. Run multiparse first."
+    return 1
+  fi
+
+  _cr_compile || return 1
+
+  mkdir -p .multi
+  rm -f -- .multi/*(N)
+
+  local green='\033[0;32m' red='\033[0;31m' yellow='\033[0;33m' reset='\033[0m'
+  local total=${#infiles} passed=0
+  local infile name ansfile outfile errfile verdict code started elapsed
+
+  for infile in "${infiles[@]}"; do
+    name="${${infile:t}%.in}"
+    ansfile="tests/${name}.ans"
+    outfile=".multi/${name}.out"
+    errfile=".multi/${name}.err"
+
+    if [ ! -f "$ansfile" ]; then
+      printf '%b- Test %s  no answer file (tests/%s.ans)%b\n' "$yellow" "$name" "$name" "$reset"
+      continue
+    fi
+
+    started=$EPOCHREALTIME
+    _cr_exec "$infile" "$outfile" "$errfile"
+    code=$?
+    elapsed=$(( EPOCHREALTIME - started ))
+
+    if [ $code -eq 124 ]; then
+      verdict="TLE"
+    elif [ $code -eq 137 ] || grep -q 'bad_alloc' "$errfile" 2>/dev/null; then
+      verdict="MLE"
+    elif [ $code -ne 0 ]; then
+      verdict="RE"
+    else
+      # Fix trailing newline (same as _cr_run)
+      if [ -s "$outfile" ] && [ "$(tail -c 1 "$outfile")" != "" ]; then
+        echo "" >> "$outfile"
+      fi
+      if _cr_same "$outfile" "$ansfile"; then verdict="AC"; else verdict="WA"; fi
+    fi
+
+    if [ "$verdict" = "AC" ]; then
+      printf '%b✔ Test %s  AC  (%.2fs)%b\n' "$green" "$name" "$elapsed" "$reset"
+      passed=$(( passed + 1 ))
+    else
+      printf '%b✘ Test %s  %s%b\n' "$red" "$name" "$verdict" "$reset"
+    fi
+  done
+
+  if [ "$passed" -eq "$total" ]; then
+    printf '%bSummary: %s/%s passed%b\n' "$green" "$passed" "$total" "$reset"
+    return 0
+  fi
+  echo "Summary: $passed/$total passed"
+  return 1
+}
+
+
 cpterm() {
     kitty --class cp-terminal --title cp-terminal --directory ~/competitive-programming/ &!
     kitten @ close-window --match id:$KITTY_WINDOW_ID
