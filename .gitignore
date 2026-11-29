@@ -4,6 +4,7 @@
 # Allow root Git files
 !/.gitignore
 !/.gitmodules
+!/.zshrc
 
 # Allow submodules
 !/competitive-programming/
