@@ -892,7 +892,7 @@ sleep 0.3
 # 7. Browser Soal
 hyprctl dispatch "hl.dsp.focus({ window = 'class:^(cp-timer)$' })"
 hyprctl dispatch "hl.dsp.layout('preselect r')"
-hyprctl dispatch "hl.dsp.exec_cmd('google-chrome-stable --profile-directory="Default" --ozone-platform=x11 --class=cp-chrome')"
+hyprctl dispatch "hl.dsp.exec_cmd('google-chrome-stable --profile-directory="Default" --class=cp-chrome')"
 sleep 0.7
 
 # 8. Terminal Interaktif
@@ -963,7 +963,7 @@ sleep 0.3
 
 # 2. Browser Soal (di sebelah timer)
 hyprctl dispatch "hl.dsp.layout('preselect r')"
-hyprctl dispatch "hl.dsp.exec_cmd('[workspace 2] google-chrome-stable --profile-directory=\"Default\" --ozone-platform=x11 --class=cp-chrome')"
+hyprctl dispatch "hl.dsp.exec_cmd('[workspace 2] google-chrome-stable --profile-directory=\"Default\" --class=cp-chrome')"
 sleep 0.7
 
 # 3. Terminal Interaktif (di samping editor)
