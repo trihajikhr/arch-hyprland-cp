@@ -1,0 +1,13 @@
+# Ignore everything by default
+/*
+
+# Allow root Git files
+!/.gitignore
+!/.gitmodules
+
+# Allow submodules
+!/competitive-programming/
+!/.config/
+
+/.config/*
+!/.config/nvim/

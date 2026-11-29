@@ -1,0 +1,6 @@
+[submodule "competitive-programming"]
+	path = competitive-programming
+	url = https://github.com/trihajikhr/arch-competitive-programming.git
+[submodule ".config/nvim"]
+	path = .config/nvim
+	url = https://github.com/trihajikhr/arch-nvim.git
