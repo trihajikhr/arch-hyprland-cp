@@ -1,0 +1,40 @@
+add_newline = true
+
+format = """
+[┌──](bold #1677C8) $username [@](#B8DDF5) $hostname [in](#B8DDF5) $directory$git_branch
+[└─](bold #1677C8)$character"""
+
+# Username
+[username]
+show_always = true
+style_user = "bold #20BFAE"
+format = "[$user]($style)"
+
+# Hostname
+[hostname]
+ssh_only = false
+style = "bold #1677C8"
+format = "[$hostname]($style)"
+
+# Current directory
+[directory]
+style = "bold #20BFAE"
+truncation_length = 3
+truncate_to_repo = false
+read_only = " "
+
+# Git branch
+[git_branch]
+symbol = "  "
+style = "bold #E8C45A"
+format = "[$symbol$branch]($style)"
+
+# Command indicator
+[character]
+success_symbol = "[\\$](bold #20BFAE)"
+error_symbol = "[\\$](bold #FF6B6B)"
+
+# Command execution duration
+[cmd_duration]
+min_time = 1000
+format = "took [$duration](bold #E8C45A) "

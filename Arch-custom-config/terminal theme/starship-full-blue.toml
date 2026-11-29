@@ -1,0 +1,34 @@
+add_newline = true
+
+format = """
+[┌──](bold #268BCE) [$username](bold #00C8E8) [@](#B8DDF5) [$hostname](bold #268BCE) [in](#B8DDF5) [$directory](bold #75BFFF)$git_branch
+[└─](bold #268BCE)$character"""
+
+[username]
+show_always = true
+style_user = "bold #00C8E8"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+format = "[$hostname]($style)"
+style = "bold #268BCE"
+
+[directory]
+style = "bold #75BFFF"
+truncation_length = 3
+truncate_to_repo = false
+read_only = " "
+
+[git_branch]
+symbol = " 󰊢 "
+style = "bold #00C8E8"
+format = "[$symbol$branch]($style)"
+
+[character]
+success_symbol = "[❯](bold #00C8E8)"
+error_symbol = "[❯](bold #FF5555)"
+
+[cmd_duration]
+min_time = 1000
+format = "took [$duration](bold #268BCE) "

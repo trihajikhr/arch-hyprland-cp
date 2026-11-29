@@ -1,8 +1,20 @@
+# Completion
+autoload -Uz compinit
+compinit
+
+# Zsh Autosuggestions (existing)
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# Starship Prompt
+eval "$(starship init zsh)"
+
+# Zsh Syntax Highlighting (must be last)
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # debug spinner mod
 zmodload zsh/datetime
 
+# ==================================================================================
 # Alias mechanism
 alias capture='grim -g "$(slurp)" - | wl-copy'
 
