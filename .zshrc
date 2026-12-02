@@ -792,17 +792,24 @@ multijudge() {
     fi
 
     if [ "$verdict" = "AC" ]; then
-      printf '%b✔ Test %s  AC  (%.2fs)%b\n' "$green" "$name" "$elapsed" "$reset"
+      printf '%b✔%b Test %s  AC  (%.2fs)\n' "$green" "$reset" "$name" "$elapsed"
       passed=$(( passed + 1 ))
     else
-      printf '%b✘ Test %s  %s%b\n' "$red" "$name" "$verdict" "$reset"
+      printf '%b✘%b Test %s  %s\n' "$red" "$reset" "$name" "$verdict"
     fi
   done
 
   if [ "$passed" -eq "$total" ]; then
+    # All passed: all green
     printf '%bSummary: %s/%s passed%b\n' "$green" "$passed" "$total" "$reset"
     return 0
+  elif [ "$passed" -eq 0 ]; then
+    # All failed: all red
+    printf '%bSummary: %s/%s passed%b\n' "$red" "$passed" "$total" "$reset"
+    return 1
   fi
+
+  # Partial: default color (no color code)
   echo "Summary: $passed/$total passed"
   return 1
 }
